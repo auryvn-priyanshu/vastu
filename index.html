@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIVYA-DATA | Ultra-Premium Vastu Analyzer</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        :root {
+            --blush-pink: #FCE7F3;
+            --soft-lilac: #EDE9FE;
+            --sky-blue: #E0F2FE;
+            --cream-white: #FFFBFA;
+            --text-dark: #334155;
+            --accent-pink: #F472B6;
+            --accent-purple: #818CF8;
+            --glass: rgba(255, 255, 255, 0.7);
+            --shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+            --gradient-primary: linear-gradient(135deg, #F472B6 0%, #818CF8 100%);
+            --vastu-green: #A7F3D0;
+            --vastu-yellow: #FEF08A;
+            --vastu-red: #FECACA;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--cream-white);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 0% 0%, var(--blush-pink) 0, transparent 50%),
+                radial-gradient(at 100% 100%, var(--sky-blue) 0, transparent 50%);
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 2rem 1rem;
+            text-align: center;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .brand-name {
+            font-weight: 800;
+            letter-spacing: 4px;
+            color: var(--accent-purple);
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 1.5rem 5rem;
+        }
+
+        /* Glass Cards */
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease;
+        }
+
+        /* Input Grid */
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        select {
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 3px var(--soft-lilac);
+        }
+
+        .btn-analyze {
+            width: 100%;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 16px;
+            background: var(--gradient-primary);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px -10px var(--accent-pink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -10px var(--accent-pink);
+            opacity: 0.9;
+        }
+
+        .btn-analyze:active {
+            transform: translateY(0);
+        }
+
+        /* Results Section */
+        #results-area {
+            display: none;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 850px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Compass Visual */
+        .compass-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 2rem;
+        }
+
+        .compass-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: white;
+            position: relative;
+            border: 8px solid var(--soft-lilac);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .direction-slice {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+        }
+
+        /* Direction Map (Heatmap) */
+        #heatmap-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-22.5deg);
+        }
+
+        /* Score Display */
+        .score-circle {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .score-value {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--accent-purple);
+            line-height: 1;
+        }
+
+        .score-label {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        /* Detail Cards */
+        .detail-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 6px solid var(--accent-purple);
+        }
+
+        .detail-card.critical { border-left-color: #f87171; }
+        .detail-card.warning { border-left-color: #fbbf24; }
+        .detail-card.success { border-left-color: #34d399; }
+
+        .detail-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .recommendation-list {
+            list-style: none;
+            font-size: 0.9rem;
+        }
+
+        .recommendation-list li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.2rem;
+            position: relative;
+        }
+
+        .recommendation-list li::before {
+            content: "✦";
+            position: absolute;
+            left: 0;
+            color: var(--accent-pink);
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,251,250, 0.9);
+            z-index: 1000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cosmic-spin {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--soft-lilac);
+            border-top: 4px solid var(--accent-pink);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .color-chip {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #94a3b8;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="loader" id="loader">
+        <div class="cosmic-spin"></div>
+        <p style="margin-top: 1rem; color: var(--accent-purple); font-weight: 600;">Analyzing Space Energies...</p>
+    </div>
+
+    <header>
+        <div class="brand-name">DIVYA-DATA</div>
+        <h1>Vastu Energy Analyzer</h1>
+        <p style="color: #64748b;">Harness cosmic geometry for harmony and prosperity.</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>Plot Facing</label>
+                    <select id="plot-facing">
+                        <option value="N">North</option>
+                        <option value="NE">North-East</option>
+                        <option value="E">East</option>
+                        <option value="SE">South-East</option>
+                        <option value="S">South</option>
+                        <option value="SW">South-West</option>
+                        <option value="W">West</option>
+                        <option value="NW">North-West</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Main Door</label>
+                    <select id="door-dir">
+                        <option value="N">North</option>
+                        <option value="NE">North-East</option>
+                        <option value="E">East</option>
+                        <option value="SE">South-East</option>
+                        <option value="S">South</option>
+                        <option value="SW">South-West</option>
+                        <option value="W">West</option>
+                        <option value="NW">North-West</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Kitchen Location</label>
+                    <select id="kitchen-dir">
+                        <option value="SE">South-East (Agni)</option>
+                        <option value="NW">North-West (Vayu)</option>
+                        <option value="N">North</option>
+                        <option value="NE">North-East</option>
+                        <option value="E">East</option>
+                        <option value="S">South</option>
+                        <option value="SW">South-West</option>
+                        <option value="W">West</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Master Bedroom</label>
+                    <select id="bedroom-dir">
+                        <option value="SW">South-West (Nairutya)</option>
+                        <option value="W">West</option>
+                        <option value="S">South</option>
+                        <option value="N">North</option>
+                        <option value="NE">North-East</option>
+                        <option value="E">East</option>
+                        <option value="SE">South-East</option>
+                        <option value="NW">North-West</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-analyze" onclick="analyzeVastu()">
+                ✨ Calculate Cosmic Alignment
+            </button>
+        </div>
+
+        <div id="results-area">
+            <div class="dashboard-grid">
+                <div class="card" style="text-align: center;">
+                    <div class="score-circle">
+                        <div class="score-label">Energy Score</div>
+                        <div class="score-value" id="energy-score">0</div>
+                        <div id="score-status" style="font-weight: 600;">Good</div>
+                    </div>
+
+                    <div class="compass-container">
+                        <div class="compass-bg">
+                            <svg id="heatmap-svg" viewBox="0 0 100 100">
+                                <!-- Generated via JS -->
+                            </svg>
+                            <div style="position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-weight: 800; font-size: 0.7rem; color: #94a3b8;">N</div>
+                            <div style="position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font-weight: 800; font-size: 0.7rem; color: #94a3b8;">S</div>
+                            <div style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 0.7rem; color: #94a3b8;">E</div>
+                            <div style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 0.7rem; color: #94a3b8;">W</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem; text-align: left; font-size: 0.85rem;">
+                        <p><span style="color: #34d399">■</span> High Positive Energy</p>
+                        <p><span style="color: #fbbf24">■</span> Neutral/Adjustment Needed</p>
+                        <p><span style="color: #f87171">■</span> Blocked Energy Zone</p>
+                    </div>
+                </div>
+
+                <div id="insights-container">
+                    <!-- Dynamic Insight Cards -->
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 1.5rem; color: var(--accent-purple);">Statistical Energy Distribution</h3>
+                <div style="height: 300px; position: relative;">
+                    <canvas id="energyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2025 DIVYA-DATA. All calculations based on Vedic Vastu Shastra.
+    </footer>
+
+    <script>
+        let energyChart = null;
+
+        const VASTU_RULES = {
+            plot: {
+                N: 10, NE: 10, E: 10, NW: 8, W: 7, S: 6, SE: 5, SW: 4
+            },
+            door: {
+                N: 10, NE: 10, E: 10, NW: 7, SE: 6, W: 5, S: 4, SW: 2
+            },
+            kitchen: {
+                SE: 10, NW: 8, E: 7, W: 6, S: 5, N: 3, NE: 1, SW: 1
+            },
+            bedroom: {
+                SW: 10, S: 9, W: 8, NW: 6, SE: 4, E: 3, N: 2, NE: 1
+            }
+        };
+
+        const CORRECTIONS = {
+            door: {
+                SW: "Hang a 'Hanuman Chalisa' or install a Lead metal strip on the threshold.",
+                S: "Use red door mats and install 3 copper pyramids above the door.",
+                W: "Use white or silver metal strips to block negative energies."
+            },
+            kitchen: {
+                NE: "Critical: Place a yellow marble stone under the stove. Avoid water-fire proximity.",
+                N: "Place a small copper pyramid on the gas cylinder or pipe.",
+                SW: "Paint the kitchen in shades of yellow or beige to stabilize the earth element."
+            },
+            bedroom: {
+                NE: "Avoid heavy furniture here. Sleep with head towards South or East.",
+                SE: "Ensure the bed doesn't touch the corner. Keep a rose quartz crystal."
+            }
+        };
+
+        const COLORS = {
+            N: { name: "Light Blue / White", hex: "#E0F2FE" },
+            NE: { name: "Lemon Yellow", hex: "#FEF08A" },
+            E: { name: "Green / White", hex: "#DCFCE7" },
+            SE: { name: "Orange / Pink", hex: "#FFEDD5" },
+            S: { name: "Red / Coral", hex: "#FEE2E2" },
+            SW: { name: "Yellow / Peach", hex: "#FEF9C3" },
+            W: { name: "White / Silver", hex: "#F1F5F9" },
+            NW: { name: "Cream / Gray", hex: "#F3F4F6" }
+        };
+
+        function analyzeVastu() {
+            const loader = document.getElementById('loader');
+            loader.style.display = 'flex';
+
+            setTimeout(() => {
+                const plot = document.getElementById('plot-facing').value;
+                const door = document.getElementById('door-dir').value;
+                const kitchen = document.getElementById('kitchen-dir').value;
+                const bedroom = document.getElementById('bedroom-dir').value;
+
+                const scorePlot = VASTU_RULES.plot[plot];
+                const scoreDoor = VASTU_RULES.door[door];
+                const scoreKitchen = VASTU_RULES.kitchen[kitchen];
+                const scoreBedroom = VASTU_RULES.bedroom[bedroom];
+
+                const totalPoints = scorePlot + scoreDoor + scoreKitchen + scoreBedroom;
+                const percentage = Math.round((totalPoints / 40) * 100);
+
+                updateUI(percentage, {plot, door, kitchen, bedroom}, [scorePlot, scoreDoor, scoreKitchen, scoreBedroom]);
+                
+                loader.style.display = 'none';
+                document.getElementById('results-area').style.display = 'block';
+                window.scrollTo({ top: document.getElementById('results-area').offsetTop - 50, behavior: 'smooth' });
+            }, 1200);
+        }
+
+        function updateUI(score, selections, rawScores) {
+            const scoreEl = document.getElementById('energy-score');
+            const statusEl = document.getElementById('score-status');
+            
+            scoreEl.innerText = score + "%";
+            
+            if(score >= 80) {
+                statusEl.innerText = "Excellent Alignment";
+                statusEl.style.color = "#059669";
+            } else if(score >= 60) {
+                statusEl.innerText = "Fair - Optimization Recommended";
+                statusEl.style.color = "#d97706";
+            } else {
+                statusEl.innerText = "Action Required - High Imbalance";
+                statusEl.style.color = "#dc2626";
+            }
+
+            generateHeatmap(rawScores, selections);
+            generateInsights(selections, rawScores);
+            renderChart(rawScores);
+        }
+
+        function generateHeatmap(scores, selections) {
+            const svg = document.getElementById('heatmap-svg');
+            svg.innerHTML = '';
+            const centerX = 50;
+            const centerY = 50;
+            const radius = 50;
+            const directions = ['NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'N'];
+            
+            // Map logic: Check each of 8 segments. If a user choice is in that segment, check score.
+            directions.forEach((dir, i) => {
+                const startAngle = i * 45;
+                const endAngle = (i + 1) * 45;
+                
+                // Determine color based on user selection in this segment
+                let color = "#f8fafc"; // Default empty
+                
+                const relevantScores = [];
+                if (selections.plot === dir) relevantScores.push(VASTU_RULES.plot[dir]);
+                if (selections.door === dir) relevantScores.push(VASTU_RULES.door[dir]);
+                if (selections.kitchen === dir) relevantScores.push(VASTU_RULES.kitchen[dir]);
+                if (selections.bedroom === dir) relevantScores.push(VASTU_RULES.bedroom[dir]);
+
+                if (relevantScores.length > 0) {
+                    const avg = relevantScores.reduce((a,b) => a+b) / relevantScores.length;
+                    if (avg >= 8) color = "#A7F3D0";
+                    else if (avg >= 5) color = "#FEF08A";
+                    else color = "#FECACA";
+                }
+
+                const pathData = describeArc(centerX, centerY, radius, startAngle, endAngle);
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", pathData);
+                path.setAttribute("fill", color);
+                path.setAttribute("stroke", "white");
+                path.setAttribute("stroke-width", "0.5");
+                svg.appendChild(path);
+            });
+        }
+
+        function describeArc(x, y, radius, startAngle, endAngle) {
+            const start = polarToCartesian(x, y, radius, endAngle);
+            const end = polarToCartesian(x, y, radius, startAngle);
+            const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+            return [
+                "M", x, y,
+                "L", start.x, start.y,
+                "A", radius, radius, 0, largeArcFlag, 0, end.x, end.y,
+                "Z"
+            ].join(" ");
+        }
+
+        function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
+            const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+            return {
+                x: centerX + (radius * Math.cos(angleInRadians)),
+                y: centerY + (radius * Math.sin(angleInRadians))
+            };
+        }
+
+        function generateInsights(sel, scores) {
+            const container = document.getElementById('insights-container');
+            container.innerHTML = '';
+
+            const items = [
+                { type: 'door', val: sel.door, score: VASTU_RULES.door[sel.door], label: 'Entrance' },
+                { type: 'kitchen', val: sel.kitchen, score: VASTU_RULES.kitchen[sel.kitchen], label: 'Kitchen' },
+                { type: 'bedroom', val: sel.bedroom, score: VASTU_RULES.bedroom[sel.bedroom], label: 'Master Bedroom' }
+            ];
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = `detail-card ${item.score >= 8 ? 'success' : item.score >= 5 ? 'warning' : 'critical'}`;
+                
+                let recommendation = CORRECTIONS[item.type]?.[item.val] || "No major correction needed. Maintain cleanliness in this zone.";
+                let colorInfo = COLORS[item.val];
+
+                card.innerHTML = `
+                    <div class="detail-title">
+                        <span>${item.label}: ${item.val} Zone</span>
+                        <span>${item.score}/10</span>
+                    </div>
+                    <ul class="recommendation-list">
+                        <li><strong>Vastu Insight:</strong> This zone is governed by ${getElement(item.val)} element.</li>
+                        <li><strong>Correction:</strong> ${recommendation}</li>
+                        <li><strong>Ideal Colors:</strong> <span class="color-chip" style="background:${colorInfo.hex}"></span>${colorInfo.name}</li>
+                    </ul>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function getElement(dir) {
+            if (['N', 'NE'].includes(dir)) return "Water";
+            if (['E', 'SE'].includes(dir)) return "Fire/Air";
+            if (['S', 'SW'].includes(dir)) return "Earth";
+            if (['W', 'NW'].includes(dir)) return "Space/Air";
+            return "Mixed";
+        }
+
+        function renderChart(data) {
+            const ctx = document.getElementById('energyChart').getContext('2d');
+            
+            if(energyChart) energyChart.destroy();
+
+            energyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Plot', 'Entrance', 'Kitchen', 'Bedroom'],
+                    datasets: [{
+                        label: 'Vastu Score',
+                        data: data,
+                        backgroundColor: [
+                            '#FCE7F3', '#EDE9FE', '#E0F2FE', '#DCFCE7'
+                        ],
+                        borderColor: '#818CF8',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 10, grid: { display: false } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
